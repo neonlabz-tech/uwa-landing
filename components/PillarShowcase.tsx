@@ -1,33 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Photo from "./Photo";
-import Reveal from "./Reveal";
 import { motion, MotionValue, useAnimationFrame, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import { useLang } from "./LangProvider";
 import { ui } from "@/lib/content";
 
-const icons = ["🖋️", "🎶", "💃"];
-const videos = ["/videos/iyal.mp4", "/videos/isai.mp4", "/videos/naadagam.mp4"]; // (videos kept for reverting; the cards now show the pillar emblems below)
 const emblems = ["/images/pillars/naadagam.webp", "/images/pillars/isai.webp", "/images/pillars/iyal.webp"]; // iyal = quill+scroll, naadagam = dancer (files are named the other way round)
-
-/** Looping muted video; if the file hasn't been added yet, a traditional placeholder is shown instead. */
-function Media({ src, icon, alt, tone }: { src: string; icon: string; alt: string; tone: number }) {
-  const [failed, setFailed] = useState(false);
-  // the media error can fire before hydration, so check the file directly
-  useEffect(() => {
-    fetch(src, { method: "HEAD" }).then((r) => { if (!r.ok) setFailed(true); }).catch(() => setFailed(true));
-  }, [src]);
-  return (
-    <div className="pf-media">
-      {failed ? (
-        <Photo src="/none.jpg" icon={icon} alt={alt} tone={tone} className="pf-ph" />
-      ) : (
-        <video src={src} autoPlay loop muted playsInline preload="metadata" aria-label={alt} onError={() => setFailed(true)} />
-      )}
-    </div>
-  );
-}
 
 const RC = 430; // orbit radius (px) - the pillars travel round a circle
 const CS = 0.8; // card scale on the ring
@@ -47,7 +25,6 @@ function Card({ p, i, lang, hover = false }: { p: P; i: number; lang: "ta" | "en
   const media = (
     <div className="tri-media">
       <div className="pf-media pf-emblem"><img src={emblems[i]} alt={p.en} /></div>
-      {/* video version: <Media src={videos[i]} icon={icons[i]} alt={p.en} tone={i} /> */}
       <h3 className="scroll-h pf-tag"><span>{(lang === "ta" ? p.ta : p.en).split(" · ")[0]}</span></h3>
     </div>
   );
@@ -68,16 +45,27 @@ function Card({ p, i, lang, hover = false }: { p: P; i: number; lang: "ta" | "en
   );
 }
 
-function OrbitItem({ angle, emerge, a0, p, i, lang, k, ck }: { angle: MotionValue<number>; emerge: MotionValue<number>; a0: number; p: P; i: number; lang: "ta" | "en"; k: number; ck: number }) {
+/** Phones and tablets: a small card at its real size (a big card scaled down looks blurred), with the drawing and a readable name. */
+function SmallCard({ p, i, lang }: { p: P; i: number; lang: "ta" | "en" }) {
+  return (
+    <div className="orb-sc">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={emblems[i]} alt="" />
+      <b>{p[lang].split(" · ")[0]}</b>
+    </div>
+  );
+}
+
+function OrbitItem({ angle, emerge, a0, p, i, lang, k, ck, small }: { angle: MotionValue<number>; emerge: MotionValue<number>; a0: number; p: P; i: number; lang: "ta" | "en"; k: number; ck: number; small: boolean }) {
   // while `emerge` goes 0 -> 1 the card slides out from behind the logo, spinning into place
   const deg = (a: number, e: number) => a + a0 - (1 - e) * 140;
   const x = useTransform([angle, emerge], ([a, e]: number[]) => triPoint(deg(a, e))[0] * k * e);
   const y = useTransform([angle, emerge], ([a, e]: number[]) => triPoint(deg(a, e))[1] * k * e);
-  const scale = useTransform(emerge, [0, 1], [0.35 * ck, ck]);
+  const scale = useTransform(emerge, [0, 1], small ? [0.6, 1] : [0.35 * ck, ck]);
   const opacity = useTransform(emerge, [0, 0.3, 1], [0, 0.6, 1]);
   return (
-    <motion.div className="orb-item" style={{ x, y, scale, opacity }}>
-      <Card p={p} i={i} lang={lang} hover />
+    <motion.div className={`orb-item${small ? " orb-mini" : ""}`} style={{ x, y, scale, opacity }}>
+      {small ? <SmallCard p={p} i={i} lang={lang} /> : <Card p={p} i={i} lang={lang} hover />}
     </motion.div>
   );
 }
@@ -100,10 +88,10 @@ export default function PillarShowcase({ light = false }: { light?: boolean }) {
       setSmall(sm);
       setReady(true);
       if (sm) {
-        // card (340px * 1.28 before scaling) takes about a third of the width; radius uses what is left
-        const c = Math.min(0.55, Math.max(0.23, w / 1430));
-        setCk(c);
-        setK(Math.min(0.66, (w - 340 * 1.28 * c) / 2 / RC));
+        // the card takes a bit less than a third of the width; the radius uses what is left
+        const cw = Math.min(200, Math.max(88, Math.round(w * 0.265)));
+        el.style.setProperty("--cw", `${cw}px`);
+        setK(Math.min(0.66, (w - cw - 4) / 2 / RC));
       } else {
         const n = Math.min(1, w / 1200);
         setK(n); setCk(n * CS);
@@ -118,7 +106,7 @@ export default function PillarShowcase({ light = false }: { light?: boolean }) {
 
   const bg = (
     <div className="tri-bg" aria-hidden>
-      {ready && <div className="tri-ring"><img src={light ? "/images/ring-dark.webp" : "/images/ring.webp"} alt="" /></div>}
+      {ready && <div className="tri-ring"><img src={light ? "/images/patterns/ring-dark.webp" : "/images/patterns/ring.webp"} alt="" /></div>}
     </div>
   );
   const logo = (
@@ -136,12 +124,9 @@ export default function PillarShowcase({ light = false }: { light?: boolean }) {
         {bg}
         {logo}
         {slots.map(({ i, a0 }) => (
-          <OrbitItem key={i} angle={angle} emerge={emerge} a0={a0} p={ui.about.pillars[i]} i={i} lang={lang} k={k} ck={ck} />
+          <OrbitItem key={i} angle={angle} emerge={emerge} a0={a0} p={ui.about.pillars[i]} i={i} lang={lang} k={k} ck={ck} small={small} />
         ))}
       </div>
-      <ul className="pil-list">
-        {ui.about.pillars.map((p) => <li key={p.en}><b>{p[lang].split(" · ")[0]}</b><span>{p.d[lang]}</span></li>)}
-      </ul>
     </>
   );
 }

@@ -17,18 +17,18 @@ export default function Memories() {
       <Reveal delay={0.1}><h3 className="mem-h">{t.home.ctaTitle[lang]}</h3><p className="mem-p">{t.home.ctaBody[lang]}</p></Reveal>
       <div className="gal-marq">
         <div className="gal-track">
-          {[0, 1, 2, 3].map((rep) => (
+          {[0, 1].map((rep) => (
             <div className="gal-set" key={rep} aria-hidden={rep > 0 || undefined}>
               {gallery.map((g, i) => (
                 <a href={links.facebookMPK} target="_blank" rel="noopener noreferrer" key={i} className="gal-chip" tabIndex={rep > 0 ? -1 : undefined} aria-label={`${g.caption[lang]} - Facebook`}>
-                  <Photo src={g.src} icon={g.icon} alt={g.caption.en} tone={i} className="sq" />
+                  <Photo src={g.src} alt={g.caption.en} pos={g.pos} className="sq" />
                 </a>
               ))}
             </div>
           ))}
         </div>
       </div>
-      <Link href="/gallery" className="btn maroon">{t.viewAll[lang]} →</Link>
+      <Link href="/events" className="btn maroon">{t.allEvents[lang]} →</Link>
     </section>
   );
 }

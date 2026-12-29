@@ -4,7 +4,9 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLang } from "./LangProvider";
-import { eventGroups, nav, org, t } from "@/lib/site";
+import BottomNav from "./BottomNav";
+import EventIcon from "./EventIcon";
+import { allEvents, nav, org, t } from "@/lib/site";
 
 export default function Navbar() {
   const { lang, setLang } = useLang();
@@ -15,17 +17,13 @@ export default function Navbar() {
   const active = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
   const close = () => { setOpen(false); setSub(false); };
 
-  const groups = (done: () => void) => eventGroups.map((g) => (
-    <div className="nav-cat" key={g.tag.en}>
-      <b>{g.tag[lang]}</b>
-      {g.items.map((e) => {
-        const href = `/events/${e.slug}`;
-        return <Link key={e.slug} href={href} onClick={done} className={path === href ? "act" : ""}>{e.title[lang]}</Link>;
-      })}
-    </div>
-  ));
+  const eventLinks = (done: () => void) => allEvents.map((e) => {
+    const href = `/events/${e.slug}`;
+    return <Link key={e.slug} href={href} onClick={done} className={path === href ? "act" : ""}><EventIcon kind={e.kind} /><span>{e.title[lang]}</span></Link>;
+  });
 
   return (
+    <>
     <header className="nav">
       <div className="nav-row">
         <Link href="/" className="brand" onClick={close}>
@@ -46,8 +44,8 @@ export default function Navbar() {
               {drop && (
                 <div className="nav-panel">
                   <div className="nav-panel-in">
+                    <div className="nav-evs">{eventLinks(() => setDrop(false))}</div>
                     <Link href="/events" className="nav-all" onClick={() => setDrop(false)}>{t.allEvents[lang]} →</Link>
-                    <div className="nav-cats">{groups(() => setDrop(false))}</div>
                   </div>
                 </div>
               )}
@@ -71,7 +69,7 @@ export default function Navbar() {
                   <Link href={n.href} onClick={close} className={active(n.href) ? "act" : ""}>{n.label[lang]}</Link>
                   <button type="button" aria-label={t.allEvents[lang]} aria-expanded={sub} onClick={() => setSub(!sub)}>{sub ? "−" : "+"}</button>
                 </div>
-                {sub && <div className="m-sub">{groups(close)}</div>}
+                {sub && <div className="m-sub">{eventLinks(close)}</div>}
               </div>
             ) : (
               <Link key={n.href} href={n.href} onClick={close} className={active(n.href) ? "act" : ""}>{n.label[lang]}</Link>
@@ -80,5 +78,7 @@ export default function Navbar() {
         )}
       </AnimatePresence>
     </header>
+    <BottomNav />
+    </>
   );
 }
