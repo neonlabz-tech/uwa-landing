@@ -1,10 +1,10 @@
 "use client";
-import Link from "next/link";
 import Reveal from "./Reveal";
 import Kolam from "./Kolam";
 import Photo from "./Photo";
 import PillarShowcase from "./PillarShowcase";
 import { useLang } from "./LangProvider";
+import { links } from "@/lib/content";
 import { gallery, t } from "@/lib/site";
 
 function Col({ dir, list }: { dir: "up" | "down"; list: typeof gallery }) {
@@ -14,7 +14,7 @@ function Col({ dir, list }: { dir: "up" | "down"; list: typeof gallery }) {
         {[0, 1].map((rep) => (
           <div className="vg-set" key={rep}>
             {list.map((g, i) => (
-              <Link href="/gallery" key={i} tabIndex={-1} className="vg-chip"><Photo src={g.src} icon={g.icon} alt={g.caption.en} tone={i} className="sq" /></Link>
+              <a href={links.facebookMPK} target="_blank" rel="noopener noreferrer" key={i} tabIndex={-1} className="vg-chip"><Photo src={g.src} icon={g.icon} alt={g.caption.en} tone={i} className="sq" /></a>
             ))}
           </div>
         ))}
@@ -35,7 +35,7 @@ function Side({ first, list, single = false }: { first: "up" | "down"; list: typ
   );
 }
 
-/** Desktop only: memories gallery scrolls on both sides (opposite directions) while the three pillars orbit in the centre. */
+/** The three pillars orbit in the centre. Desktop also has photos scrolling on both sides (hidden on smaller screens). */
 export default function HomeSplit() {
   const { lang } = useLang();
   return (
@@ -45,12 +45,6 @@ export default function HomeSplit() {
         <Reveal><h2 className="sec-title">{t.home.introTitle[lang]}</h2></Reveal>
         <Kolam />
         <PillarShowcase light />
-        <Reveal>
-          <div className="sp-more">
-            <span>{t.home.galleryTitle[lang]}</span>
-            <Link href="/gallery" className="btn maroon">{t.viewAll[lang]} →</Link>
-          </div>
-        </Reveal>
       </div>
       <Side first="down" list={[...gallery].reverse()} single />
     </section>

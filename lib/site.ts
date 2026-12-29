@@ -11,20 +11,28 @@ export const nav: { href: string; label: T }[] = [
   { href: "/", label: { ta: "முகப்பு", en: "Home" } },
   { href: "/about", label: { ta: "வரலாறு", en: "History" } },
   { href: "/events", label: { ta: "நிகழ்வுகள்", en: "Events" } },
-  { href: "/meetings", label: { ta: "பொதுக்கூட்டம்", en: "Meetings" } },
-  { href: "/gallery", label: { ta: "படத்தொகுப்பு", en: "Gallery" } },
+  { href: "/contact", label: { ta: "தொடர்பு", en: "Contact" } },
 ];
+/** Not in the header menu: reached from the home page and the footer. */
+export const galleryNav: { href: string; label: T } = { href: "/gallery", label: { ta: "படத்தொகுப்பு", en: "Gallery" } };
 
 const meta = [
   { slug: "thai-pongal", kind: "pongal" }, { slug: "diwali", kind: "lamp" },
   { slug: "karuththadal", kind: "speech" }, { slug: "malai-thendral", kind: "music" },
-  { slug: "faculty-debate", kind: "speech" }, { slug: "common-meeting", kind: "meeting" },
+  { slug: "faculty-debate", kind: "debate" }, { slug: "common-meeting", kind: "meeting" },
   { slug: "murugan-kovil-poojai", kind: "temple" }, { slug: "new-year-traditional-home", kind: "home" },
-  { slug: "badulla-school-seminars", kind: "school" }, { slug: "career-guidance-seminar", kind: "school" },
+  { slug: "badulla-school-seminars", kind: "school" }, { slug: "career-guidance-seminar", kind: "online" },
   { slug: "enm-trophy-food-stall", kind: "food" }, { slug: "church-poojai", kind: "church" },
 ];
 export const allEvents = events.map((e, i) => ({ ...e, ...meta[i], img: `/images/events/${meta[i].slug}.jpg`, n: i + 1 }));
 export type EventItem = (typeof allEvents)[number];
+
+/** Events grouped by category, in the order the categories first appear. Used by the header dropdown. */
+export const eventGroups = allEvents.reduce<{ tag: T; items: EventItem[] }[]>((g, e) => {
+  const hit = g.find((x) => x.tag.en === e.tag.en);
+  if (hit) hit.items.push(e); else g.push({ tag: e.tag, items: [e] });
+  return g;
+}, []);
 
 export const gallery: { src: string; icon: string; caption: T }[] = [
   { src: "/images/gallery/gallery-1.jpg", icon: "🪔", caption: { ta: "தீபாவளி - குழுப் படம்", en: "Diwali - Group Photo" } },
@@ -36,7 +44,7 @@ export const gallery: { src: string; icon: string; caption: T }[] = [
 
 export const pillarStory: T[] = [
   {
-    ta: "இயல் என்பது சொல்லும் சிந்தனையும். கருத்தாடல், வாதசமர் போன்ற நிகழ்வுகள் வழியாக மாணவர்கள் தம் கருத்துகளைத் துணிவுடன் பகிரவும், தமிழ் இலக்கியத்தை நேசிக்கவும் களம் அமைக்கிறோம்.",
+    ta: "இயல் என்பது சொல்லும் சிந்தனையும். கருத்தாடல், விவாதசமர் போன்ற நிகழ்வுகள் வழியாக மாணவர்கள் தம் கருத்துகளைத் துணிவுடன் பகிரவும், தமிழ் இலக்கியத்தை நேசிக்கவும் களம் அமைக்கிறோம்.",
     en: "Iyal is the Tamil of words and thought. Through Karuththadal and the Faculty Debate, we give students a stage to share their ideas with confidence and to love Tamil literature.",
   },
   {
@@ -55,6 +63,7 @@ export const t = {
   back: { ta: "← நிகழ்வுகளுக்குத் திரும்ப", en: "← Back to events" },
   related: { ta: "மேலும் நிகழ்வுகள்", en: "More events" },
   all: { ta: "அனைத்தும்", en: "All" },
+  allEvents: { ta: "அனைத்து நிகழ்வுகள்", en: "All events" },
   tagLabels: {
     Festival: { ta: "பண்டிகை", en: "Festival" },
   } as Record<string, T>,
@@ -97,7 +106,18 @@ export const t = {
     fbMPK: { ta: "முகநூல் பக்கம்", en: "Facebook Page" },
     fbMT: { ta: "மலைத்தென்றல் முகநூல்", en: "Malai Thendral Facebook" },
     yt: { ta: "யூடியூப் அலைவரிசை", en: "YouTube Channel" },
+    mail: { ta: "மின்னஞ்சல்", en: "Email" },
     follow: { ta: "பின்தொடர்க", en: "Follow" },
+    form: {
+      title: { ta: "எங்களுக்கு எழுதுங்கள்", en: "Write to us" },
+      name: { ta: "பெயர்", en: "Name" },
+      email: { ta: "மின்னஞ்சல் முகவரி", en: "Email address" },
+      subject: { ta: "தலைப்பு", en: "Subject" },
+      message: { ta: "செய்தி", en: "Message" },
+      send: { ta: "மின்னஞ்சலில் திற", en: "Open in email" },
+      note: { ta: "உங்கள் மின்னஞ்சல் செயலியில் செய்தி திறக்கும்; அங்கிருந்து அனுப்புங்கள்.", en: "Your message opens in your email app; send it from there." },
+      done: { ta: "மின்னஞ்சல் செயலி திறக்கவில்லையா? நேரடியாக எழுதுங்கள்:", en: "Email app did not open? Write to us directly:" },
+    },
   },
   footer: { ta: "© முத்தமிழ் பண்பாட்டுக் கழகம் - ஊவா வெல்லஸ்ஸ பல்கலைக்கழகம்", en: "© Muthamil Panpaattuk Kazhagam - Uva Wellassa University" },
   hero: {

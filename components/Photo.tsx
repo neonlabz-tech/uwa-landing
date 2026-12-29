@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Mandala from "./Mandala";
 import Gopuram from "./Gopuram";
+import EventArt from "./EventArt";
 
 const tones = [
   "linear-gradient(150deg,#ffd45a,#c9301c 60%,#5a0a14)",
@@ -11,7 +12,7 @@ const tones = [
 ];
 
 /** Shows /public image if it exists; otherwise a traditional placeholder. Drop real photos at the same path to replace. */
-export default function Photo({ src, icon = "🪔", alt, tone = 0, className = "" }: { src: string; icon?: string; alt: string; tone?: number; className?: string }) {
+export default function Photo({ src, icon = "🪔", alt, tone = 0, className = "", kind }: { src: string; icon?: string; alt: string; tone?: number; className?: string; kind?: string }) {
   const [ok, setOk] = useState(false);
   useEffect(() => {
     const im = new window.Image();
@@ -24,6 +25,8 @@ export default function Photo({ src, icon = "🪔", alt, tone = 0, className = "
       {ok ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt={alt} loading="lazy" />
+      ) : kind ? (
+        <div className="ph"><EventArt kind={kind} /></div>
       ) : (
         <div className="ph" style={{ background: tones[tone % tones.length] }}>
           <div className="ph-m"><Mandala size={320} opacity={0.35} /></div>

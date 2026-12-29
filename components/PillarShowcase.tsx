@@ -68,12 +68,12 @@ function Card({ p, i, lang, hover = false }: { p: P; i: number; lang: "ta" | "en
   );
 }
 
-function OrbitItem({ angle, emerge, a0, p, i, lang, k }: { angle: MotionValue<number>; emerge: MotionValue<number>; a0: number; p: P; i: number; lang: "ta" | "en"; k: number }) {
+function OrbitItem({ angle, emerge, a0, p, i, lang, k, ck }: { angle: MotionValue<number>; emerge: MotionValue<number>; a0: number; p: P; i: number; lang: "ta" | "en"; k: number; ck: number }) {
   // while `emerge` goes 0 -> 1 the card slides out from behind the logo, spinning into place
   const deg = (a: number, e: number) => a + a0 - (1 - e) * 140;
   const x = useTransform([angle, emerge], ([a, e]: number[]) => triPoint(deg(a, e))[0] * k * e);
   const y = useTransform([angle, emerge], ([a, e]: number[]) => triPoint(deg(a, e))[1] * k * e);
-  const scale = useTransform(emerge, [0, 1], [0.35 * k * CS, k * CS]);
+  const scale = useTransform(emerge, [0, 1], [0.35 * ck, ck]);
   const opacity = useTransform(emerge, [0, 0.3, 1], [0, 0.6, 1]);
   return (
     <motion.div className="orb-item" style={{ x, y, scale, opacity }}>
@@ -84,76 +84,41 @@ function OrbitItem({ angle, emerge, a0, p, i, lang, k }: { angle: MotionValue<nu
 
 export default function PillarShowcase({ light = false }: { light?: boolean }) {
   const { lang } = useLang();
-  const [wide, setWide] = useState(false);
+  const [ck, setCk] = useState(CS); // card scale
+  const [ready, setReady] = useState(false); // the ring is drawn once its size is known
+  const [small, setSmall] = useState(!light); // phones and tablets: tighter ring, cards kept readable, descriptions listed under it
   const [k, setK] = useState(1); // orbit scale: shrinks when the column is narrower than the full-width layout
   const angle = useMotionValue(0);
   const orbRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: orbRef, offset: ["start 100%", "start 35%"] });
   const emerge = useSpring(scrollYProgress, { stiffness: 90, damping: 24 });
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1000px)");
-    const f = () => setWide(mq.matches);
-    f();
-    mq.addEventListener("change", f);
-    return () => mq.removeEventListener("change", f);
-  }, []);
-  useEffect(() => {
     const el = orbRef.current;
-    if (!el || !wide) return;
-    // split layout: whole orbit (radius + card half-width) must fit inside its column
-    const f = () => setK(light ? Math.min(1, el.clientWidth / 1200) : Math.min(1, Math.max(0.5, el.clientWidth / 1000)));
+    if (!el) return;
+    const f = () => {
+      const w = el.clientWidth, sm = !light; // the light version is the wide desktop layout
+      setSmall(sm);
+      setReady(true);
+      if (sm) {
+        // card (340px * 1.28 before scaling) takes about a third of the width; radius uses what is left
+        const c = Math.min(0.55, Math.max(0.23, w / 1430));
+        setCk(c);
+        setK(Math.min(0.66, (w - 340 * 1.28 * c) / 2 / RC));
+      } else {
+        const n = Math.min(1, w / 1200);
+        setK(n); setCk(n * CS);
+      }
+    };
     f();
     const ro = new ResizeObserver(f);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [wide, light]);
-  useAnimationFrame((_, delta) => {
-    if (wide) angle.set(angle.get() + (delta / 1000) * SPEED);
-  });
-
-  const rowRef = useRef<HTMLDivElement>(null);
-  // mobile: cards drift sideways in a seamless loop (like an image marquee); touching pauses it
-  useEffect(() => {
-    if (wide) return;
-    const el = rowRef.current;
-    if (!el) return;
-    let raf = 0, pos = el.scrollLeft, last = performance.now(), hold = false, tm: ReturnType<typeof setTimeout>;
-    const SPEED = 70; // px per second
-    const tick = (now: number) => {
-      const dt = Math.min(64, now - last); last = now;
-      const kids = el.children; const half = (kids[3] as HTMLElement).offsetLeft - (kids[0] as HTMLElement).offsetLeft;
-      if (hold) pos = el.scrollLeft;
-      else {
-        pos += (SPEED * dt) / 1000;
-        if (pos >= half) pos -= half;
-        el.scrollLeft = pos;
-      }
-      // centre card is big and in front, the others shrink and sit behind it
-      const mid = el.scrollLeft + el.clientWidth / 2;
-      for (let i = 0; i < kids.length; i++) {
-        const k = kids[i] as HTMLElement;
-        const d = Math.abs(k.offsetLeft + k.offsetWidth / 2 - mid) / (k.offsetWidth * 0.9);
-        const s = 1 - 0.3 * Math.min(1, d);
-        k.style.transform = `scale(${s.toFixed(3)})`;
-        k.style.opacity = String(1 - 0.45 * Math.min(1, d));
-        k.style.zIndex = String(Math.round(s * 100));
-      }
-      if (el.scrollLeft < 1 && hold) { pos = half - 1; el.scrollLeft = pos; }
-      else if (hold && el.scrollLeft >= half) { pos = el.scrollLeft - half; el.scrollLeft = pos; }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    const stop = () => { hold = true; clearTimeout(tm); };
-    const go = () => { clearTimeout(tm); tm = setTimeout(() => { hold = false; pos = el.scrollLeft; }, 1500); };
-    el.addEventListener("touchstart", stop, { passive: true });
-    el.addEventListener("touchend", go, { passive: true });
-    el.addEventListener("touchcancel", go, { passive: true });
-    return () => { cancelAnimationFrame(raf); clearTimeout(tm); el.removeEventListener("touchstart", stop); el.removeEventListener("touchend", go); el.removeEventListener("touchcancel", go); };
-  }, [wide]);
+  }, [light]);
+  useAnimationFrame((_, delta) => { angle.set(angle.get() + (delta / 1000) * SPEED); });
 
   const bg = (
     <div className="tri-bg" aria-hidden>
-      <div className="tri-ring"><img src={light ? "/images/ring-dark.webp" : "/images/ring.webp"} alt="" /></div>
+      {ready && <div className="tri-ring"><img src={light ? "/images/ring-dark.webp" : "/images/ring.webp"} alt="" /></div>}
     </div>
   );
   const logo = (
@@ -165,27 +130,18 @@ export default function PillarShowcase({ light = false }: { light?: boolean }) {
     </div>
   );
 
-  // desktop: the three pillars orbit around the logo; small screens: simple stack
-  if (wide) {
-    return (
-      <div className={`orb${light ? " light" : ""}`} ref={orbRef} style={{ ["--k" as string]: k }}>
+  return (
+    <>
+      <div className={`orb${light ? " light" : ""}${small ? " sm-orb" : ""}`} ref={orbRef} style={{ ["--k" as string]: k }}>
         {bg}
         {logo}
         {slots.map(({ i, a0 }) => (
-          <OrbitItem key={i} angle={angle} emerge={emerge} a0={a0} p={ui.about.pillars[i]} i={i} lang={lang} k={k} />
+          <OrbitItem key={i} angle={angle} emerge={emerge} a0={a0} p={ui.about.pillars[i]} i={i} lang={lang} k={k} ck={ck} />
         ))}
       </div>
-    );
-  }
-  return (
-    <div className="tri">
-      {bg}
-      {logo}
-      <div className="tri-row" ref={rowRef}>
-        {[0, 1, 2, 3, 4, 5].map((k) => (
-          <div className="tri-item" key={k} aria-hidden={k > 2 || undefined}><Card p={ui.about.pillars[k % 3]} i={k % 3} lang={lang} /></div>
-        ))}
-      </div>
-    </div>
+      <ul className="pil-list">
+        {ui.about.pillars.map((p) => <li key={p.en}><b>{p[lang].split(" · ")[0]}</b><span>{p.d[lang]}</span></li>)}
+      </ul>
+    </>
   );
 }

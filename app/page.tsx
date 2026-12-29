@@ -12,6 +12,7 @@ import Marquee from "@/components/Marquee";
 import EventShowcase from "@/components/EventShowcase";
 import HeroParallax from "@/components/HeroParallax";
 import PillarShowcase from "@/components/PillarShowcase";
+import Memories from "@/components/Memories";
 import HomeSplit from "@/components/HomeSplit";
 import Counter from "@/components/Counter";
 import EventCard from "@/components/EventCard";
@@ -88,24 +89,7 @@ export default function Home() {
       </section>
       */}
 
-      {!wide && (
-      <section className="section ivory">
-        <Reveal><h2 className="sec-title">{t.home.galleryTitle[lang]}</h2></Reveal>
-        <Kolam />
-        <div className="gal-marq">
-          <div className="gal-track">
-            {[0, 1, 2, 3].map((rep) => (
-              <div className="gal-set" key={rep} aria-hidden={rep > 1}>
-                {gallery.map((g, i) => (
-                  <Link href="/gallery" key={i} className="gal-chip"><Photo src={g.src} icon={g.icon} alt={g.caption.en} tone={i} className="sq" /></Link>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-        <Reveal><Link href="/gallery" className="btn maroon">{t.viewAll[lang]} →</Link></Reveal>
-      </section>
-      )}
+      <Memories />
     </>
   );
 }
