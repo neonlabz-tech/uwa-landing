@@ -1,26 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLang } from "./LangProvider";
 import { links } from "@/lib/content";
 
-
-/** Bottom-right corner: a ring that fills while scrolling down; at the bottom it turns into a "back to top" button. The share button opens email, Facebook and YouTube. */
+/** Bottom-right corner: the share button opens email, Facebook and YouTube. */
 export default function CornerButtons() {
   const { lang } = useLang();
-  const [p, setP] = useState(0);
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const f = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setP(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
-    };
-    f();
-    window.addEventListener("scroll", f, { passive: true });
-    window.addEventListener("resize", f);
-    return () => { window.removeEventListener("scroll", f); window.removeEventListener("resize", f); };
-  }, []);
-  const R = 22, C = 2 * Math.PI * R;
-  const atEnd = p > 0.97;
   return (
     <div className="corner-fabs">
       {open && (

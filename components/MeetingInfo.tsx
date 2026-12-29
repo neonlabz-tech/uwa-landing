@@ -17,8 +17,8 @@ export default function MeetingInfo() {
         {ui.meetings.points.map((p, i) => <Reveal key={i} delay={0.12 * i}><li><span>{i + 1}</span>{p[lang]}</li></Reveal>)}
       </ul>
       <div className="info-cards" style={{ marginTop: 32 }}>
-        <Reveal><div className="info"><h3>👥 {t.meetings.who[lang]}</h3><p>{t.meetings.whoBody[lang]}</p></div></Reveal>
-        <Reveal delay={0.15}><div className="info"><h3>📅 {t.meetings.when[lang]}</h3><p>{t.meetings.whenBody[lang]}</p></div></Reveal>
+        <Reveal><div className="info"><h3>{t.meetings.who[lang]}</h3><p>{t.meetings.whoBody[lang]}</p></div></Reveal>
+        <Reveal delay={0.15}><div className="info"><h3>{t.meetings.when[lang]}</h3><p>{t.meetings.whenBody[lang]}</p></div></Reveal>
       </div>
     </section>
   );

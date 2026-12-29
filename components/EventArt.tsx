@@ -2,6 +2,7 @@
 const bg: Record<string, [string, string]> = {
   pongal: ["#f7c65a", "#d9691e"], lamp: ["#f3a63a", "#8c1420"], speech: ["#f6e2b0", "#d8a24a"], music: ["#f2b8a0", "#b3352c"],
   debate: ["#f0d9c0", "#b8683a"], meeting: ["#dfe6c8", "#7c9a5c"], temple: ["#f9d58a", "#c2452a"], home: ["#e4e3b4", "#a98a3c"],
+  drama: ["#f3c08a", "#9c1f2c"],
   school: ["#d3e2e6", "#5d8b98"], online: ["#dcd8ec", "#7a6da6"], food: ["#fbd9a0", "#c9772f"], church: ["#e6dcec", "#8a6b9c"],
 };
 const D = "#5e0b15", G = "#ffe6a3";
@@ -45,6 +46,9 @@ function Drawing({ kind }: { kind: string }) {
     case "school": return (<>
       <rect x="66" y="30" width="188" height="92" rx="6" fill="#23453a" stroke="#8a4b1f" strokeWidth="7" /><text x="160" y="92" textAnchor="middle" fontSize="42" fill="#fff" fontWeight="700">அ ஆ இ</text>
       <Person x={92} y={180} s={1.05} /><Person x={160} y={180} s={1.05} /><Person x={228} y={180} s={1.05} /></>);
+    case "drama": return (<>
+      <path d="M48 34 H168 V100 C168 142 140 166 108 178 C76 166 48 142 48 100 Z" fill={D} /><g fill={G}><circle cx="84" cy="82" r="9" /><circle cx="132" cy="82" r="9" /><path d="M78 112 H138 C134 138 82 138 78 112 Z" /></g>
+      <path d="M182 60 H278 V112 C278 148 256 168 230 180 C204 168 182 148 182 112 Z" fill="#fff8e6" stroke={D} strokeWidth="5" /><g fill={D}><circle cx="211" cy="102" r="7" /><circle cx="249" cy="102" r="7" /></g><path d="M208 144 Q230 122 252 144" stroke={D} strokeWidth="6" strokeLinecap="round" fill="none" /></>);
     case "online": return (<>
       <rect x="78" y="34" width="164" height="106" rx="9" fill="#fff" stroke={D} strokeWidth="7" /><path d="M56 150 H264 L276 172 H44 Z" fill={D} />
       <Person x={160} y={122} s={1.35} f="#5d4f8c" /><path d="M160 46 L202 62 L160 78 L118 62 Z" fill={D} /><path d="M202 62 V86" stroke={D} strokeWidth="4" /></>);
@@ -64,8 +68,8 @@ export default function EventArt({ kind }: { kind: string }) {
   const id = `ea-${kind}`;
   return (
     <svg className="ev-art" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden>
-      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient></defs>
-      <rect x="-200" y="-100" width="720" height="400" fill={`url(#${id})`} />
+      <defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="0" y2="300"><stop offset="0" stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient></defs>
+      <rect x="-200" y="-400" width="720" height="1000" fill={`url(#${id})`} />
       <Drawing kind={kind} />
     </svg>
   );

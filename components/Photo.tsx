@@ -1,38 +1,20 @@
 "use client";
-import { useEffect, useState } from "react";
-import Mandala from "./Mandala";
-import Gopuram from "./Gopuram";
+import { useEffect, useRef, useState } from "react";
 import EventArt from "./EventArt";
 
-const tones = [
-  "linear-gradient(150deg,#ffd45a,#c9301c 60%,#5a0a14)",
-  "linear-gradient(150deg,#f4b41a,#a31621 60%,#3a0510)",
-  "linear-gradient(150deg,#ffe08a,#b45a14 55%,#6b0f1a)",
-  "linear-gradient(150deg,#e9b44c,#1f5a3a 70%,#0f2f1f)",
-];
-
-/** Shows /public image if it exists; otherwise a traditional placeholder. Drop real photos at the same path to replace. */
-export default function Photo({ src, icon = "🪔", alt, tone = 0, className = "", kind }: { src: string; icon?: string; alt: string; tone?: number; className?: string; kind?: string }) {
-  const [ok, setOk] = useState(false);
-  useEffect(() => {
-    const im = new window.Image();
-    im.onload = () => setOk(true);
-    im.onerror = () => setOk(false);
-    im.src = src;
-  }, [src]);
+/** One picture in a frame, loaded only when it comes near the screen. If there is no picture (or it fails to load), the drawing for the event `kind` is shown. */
+export default function Photo({ src, alt, className = "", kind, pos }: { src?: string; alt: string; className?: string; kind?: string; pos?: string }) {
+  const [bad, setBad] = useState(false);
+  const ref = useRef<HTMLImageElement>(null);
+  // a picture can fail before React is ready, so check once after loading the page
+  useEffect(() => { const im = ref.current; if (im?.complete && !im.naturalWidth) setBad(true); }, []);
   return (
-    <div className={`photo ${className}`} role="img" aria-label={alt}>
-      {ok ? (
+    <div className={`photo ${className}`} role={alt ? "img" : undefined} aria-label={alt || undefined}>
+      {src && !bad ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={alt} loading="lazy" />
-      ) : kind ? (
-        <div className="ph"><EventArt kind={kind} /></div>
+        <img ref={ref} src={src} alt="" loading="lazy" onError={() => setBad(true)} style={pos ? { objectPosition: pos } : undefined} />
       ) : (
-        <div className="ph" style={{ background: tones[tone % tones.length] }}>
-          <div className="ph-m"><Mandala size={320} opacity={0.35} /></div>
-          <div className="ph-g"><Gopuram /></div>
-          <div className="ph-i">{icon}</div>
-        </div>
+        <div className="ph">{kind && <EventArt kind={kind} />}</div>
       )}
     </div>
   );

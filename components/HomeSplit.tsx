@@ -14,7 +14,7 @@ function Col({ dir, list }: { dir: "up" | "down"; list: typeof gallery }) {
         {[0, 1].map((rep) => (
           <div className="vg-set" key={rep}>
             {list.map((g, i) => (
-              <a href={links.facebookMPK} target="_blank" rel="noopener noreferrer" key={i} tabIndex={-1} className="vg-chip"><Photo src={g.src} icon={g.icon} alt={g.caption.en} tone={i} className="sq" /></a>
+              <a href={links.facebookMPK} target="_blank" rel="noopener noreferrer" key={i} tabIndex={-1} className="vg-chip"><Photo src={g.src} alt={g.caption.en} pos={g.pos} className="sq" /></a>
             ))}
           </div>
         ))}
@@ -46,7 +46,7 @@ export default function HomeSplit() {
         <Kolam />
         <PillarShowcase light />
       </div>
-      <Side first="down" list={[...gallery].reverse()} single />
+      <Side first="down" list={[...gallery.slice(gallery.length / 2), ...gallery.slice(0, gallery.length / 2)].reverse()} single />
     </section>
   );
 }

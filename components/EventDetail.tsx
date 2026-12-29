@@ -1,40 +1,41 @@
 "use client";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import PageBanner from "./PageBanner";
 import Photo from "./Photo";
 import Reveal from "./Reveal";
-import Kolam from "./Kolam";
-import EventCard from "./EventCard";
+import EventIcon from "./EventIcon";
+import EventPhotos from "./EventPhotos";
+import EventTile from "./EventTile";
 import MeetingInfo from "./MeetingInfo";
+import { Facebook } from "./Icons";
 import { useLang } from "./LangProvider";
+import { links } from "@/lib/content";
 import { allEvents, t } from "@/lib/site";
 
 export default function EventDetail({ slug }: { slug: string }) {
   const { lang } = useLang();
   const e = allEvents.find((x) => x.slug === slug)!;
-  const related = allEvents.filter((x) => x.slug !== slug && x.tag.en === e.tag.en).concat(allEvents.filter((x) => x.tag.en !== e.tag.en)).slice(0, 3);
+  const related = [...allEvents.slice(e.n), ...allEvents.slice(0, e.n - 1)].slice(0, 3); // the next three events
   return (
-    <>
-      <PageBanner title={e.title} sub={e.tag} icon={e.icon} />
-      <section className="section ivory">
-        <Link href="/events" className="back">{t.back[lang]}</Link>
-        <div className="split">
-          <Reveal><Photo src={e.img} icon={e.icon} alt={e.title.en} className="wide" tone={e.n} kind={e.kind} /></Reveal>
-          <div>
-            <motion.span className="chip lg" initial={{ scale: 0 }} animate={{ scale: 1 }}>{e.tag[lang]}</motion.span>
-            <Reveal><h2 className="sec-title">{e.title[lang]}</h2></Reveal>
-            <Kolam />
-            <Reveal delay={0.1}><p className="lead">{e.desc[lang]}</p></Reveal>
-            {e.long && <Reveal delay={0.15}><p className="lead ev-long">{e.long[lang]}</p></Reveal>}
-          </div>
+    <div className="evd">
+      <section className="evd-top">
+        <Link href="/events" className="evd-back">{t.back[lang]}</Link>
+        <div className="evd-main">
+          <Reveal><Photo src={e.img} alt={e.title[lang]} kind={e.kind} pos={e.pos} /></Reveal>
+          <Reveal delay={0.1}>
+            <span className="evd-ico"><EventIcon kind={e.kind} /></span>
+            <h1>{e.title[lang]}</h1>
+            <p className="evd-desc">{e.desc[lang]}</p>
+            {e.long && <p className="evd-long">{e.long[lang]}</p>}
+            <a className="evd-fb" href={links.facebookMPK} target="_blank" rel="noopener noreferrer"><Facebook />{t.seeFacebook[lang]}</a>
+          </Reveal>
         </div>
       </section>
+      {e.photos && <EventPhotos slug={slug} count={e.photos} title={e.title} />}
       {slug === "common-meeting" && <MeetingInfo />}
-      <section className="section sandal">
+      <section className="evd-more">
         <Reveal><h2 className="sec-title">{t.related[lang]}</h2></Reveal>
-        <div className="grid">{related.map((r, i) => <EventCard key={r.slug} e={r} i={i} />)}</div>
+        <div className="evd-grid">{related.map((r, i) => <Reveal key={r.slug} delay={i * 0.08}><EventTile e={r} /></Reveal>)}</div>
       </section>
-    </>
+    </div>
   );
 }

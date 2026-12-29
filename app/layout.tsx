@@ -15,7 +15,10 @@ const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-pf", w
 const display = Cinzel({ subsets: ["latin"], variable: "--font-display", weight: ["500", "700"] });
 
 export const metadata: Metadata = {
-  title: "முத்தமிழ் பண்பாட்டுக் கழகம் | Muthamil Panpaattuk Kazhagam - UWU",
+  title: {
+    default: "முத்தமிழ் பண்பாட்டுக் கழகம் | Muthamil Panpaattuk Kazhagam - UWU",
+    template: "%s | முத்தமிழ் பண்பாட்டுக் கழகம்",
+  },
   description: "Tamil cultural society of Uva Wellassa University - முத்தமிழ் பண்பாட்டுக் கழகம்.",
   icons: { icon: "/logo.jpg" },
 };

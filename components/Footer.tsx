@@ -4,7 +4,7 @@ import { useLang } from "./LangProvider";
 import FooterScape from "./FooterScape";
 import { Facebook, YouTube } from "./Icons";
 import { links } from "@/lib/content";
-import { galleryNav, nav, org, t } from "@/lib/site";
+import { nav, org, t } from "@/lib/site";
 
 export default function Footer() {
   const { lang } = useLang();
@@ -17,7 +17,7 @@ export default function Footer() {
           <img className="f-logo" src="/logo2.webp" alt="Muthamil Panpaattuk Kazhagam logo" />
           <div><b>{org.name[lang]}</b><p>{org.uni[lang]}</p></div>
         </div>
-        <div className="f-links">{[...nav, galleryNav].map((n) => <Link key={n.href} href={n.href}>{n.label[lang]}</Link>)}</div>
+        <div className="f-links">{nav.map((n) => <Link key={n.href} href={n.href}>{n.label[lang]}</Link>)}</div>
         <div className="f-soc">
           <a href={links.facebookMPK} target="_blank" rel="noopener noreferrer" aria-label={t.contact.fbMPK[lang]} title={t.contact.fbMPK[lang]}><Facebook /></a>
           <a href={links.youtube} target="_blank" rel="noopener noreferrer" aria-label={t.contact.yt[lang]} title={t.contact.yt[lang]}><YouTube /></a>

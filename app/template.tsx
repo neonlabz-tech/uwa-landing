@@ -1,5 +1,4 @@
-"use client";
-import { motion } from "framer-motion";
+/** Pages show at once. (The old fade-in started invisible, so the page background was seen while loading.) */
 export default function Template({ children }: { children: React.ReactNode }) {
-  return <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }}>{children}</motion.div>;
+  return children;
 }

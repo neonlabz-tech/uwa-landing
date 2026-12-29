@@ -1,6 +1,6 @@
 # Muthamil Panpaattuk Kazhagam – UWU Website (முத்தமிழ் பண்பாட்டுக் கழகம்)
 
-Next.js 14 (App Router) · TypeScript · Framer Motion · Tamil / English toggle
+Next.js 16 (App Router) · TypeScript · Framer Motion · Tamil / English
 
 ## Run
 ```bash
@@ -10,17 +10,28 @@ npm run build && npm start
 ```
 
 ## Pages
-`/` Home · `/about` · `/events` (+ `/events/<slug>` for each event) · `/meetings` · `/gallery`
+`/` Home · `/about` History · `/events` (+ `/events/<slug>` for each event) · `/contact`
 
-## Replacing placeholder images with your real photos
-Every picture slot shows traditional artwork until a file exists at its path. Just drop a JPG with the exact name — no code change needed.
+Old links `/gallery` and `/meetings` go to the Events pages (see `next.config.mjs`).
 
-| Where | File path |
+## Where to change things
+| What | File |
 |---|---|
-| Event photos | `public/images/events/<slug>.jpg` (thai-pongal, diwali, karuththadal, malai-thendral, faculty-debate, common-meeting, murugan-kovil-poojai, new-year-traditional-home, badulla-school-seminars, career-guidance-seminar, enm-trophy-food-stall, church-poojai) |
-| Gallery | `public/images/gallery/gallery-N.jpg` — list each photo and its caption in `gallery` in `lib/site.ts` |
-| About page | `public/images/about.jpg` |
-| Meetings page | `public/images/meeting.jpg` |
+| Event names and texts, social links | `lib/content.ts` |
+| Menu, page texts, sliding home photos, event list | `lib/site.ts` |
+| History texts | `lib/history.ts` |
+| Committee names | `lib/team.ts` |
+| Colours and layout | `app/globals.css` |
 
-## Edit text
-All Tamil/English text: `lib/content.ts` (events, stats, hero slides, links) and `lib/site.ts` (navigation, page text, gallery captions).
+## Pictures (`public/images`)
+| Folder | Used for |
+|---|---|
+| `hero/` | Home banner: `banner-desktop.webp`, `banner-mobile.webp` |
+| `events/` | `<slug>.jpg` = main photo, `<slug>-1.jpg`, `-2.jpg` ... = more photos |
+| `malai-thendral/` | Year banners on the History page (1 = oldest) |
+| `history/` | The two logos on the History page |
+| `team/` | Committee photos (`l` = leaders, `m` = members) |
+| `pillars/` | Iyal, Isai, Naadagam drawings |
+| `contact/`, `footer/`, `patterns/`, `bg/` | Contact page art, footer photo, mandalas and rings, textures |
+
+**Add photos to an event that has none:** put `<slug>.jpg` and `<slug>-1.jpg`, `<slug>-2.jpg` ... in `events/`, then add `photos: 2` (the number of extra photos) to that event in `meta` in `lib/site.ts`.
